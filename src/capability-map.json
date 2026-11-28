@@ -1,0 +1,277 @@
+{
+ "total": 50,
+ "domains": [
+  {
+   "summary": "LLM 應用、Agent 自動化、MCP、提示詞工程與評測系統",
+   "name": "AI 工程與 Agent",
+   "id": "ai",
+   "count": 7,
+   "skills": [
+    {
+     "name": "agent-craft",
+     "label": "Agent 自動化平台"
+    },
+    {
+     "name": "ai-eng-craft",
+     "label": "AI 工程與 API"
+    },
+    {
+     "name": "ai-persona-architect",
+     "label": "AI 人格架構"
+    },
+    {
+     "name": "prompt-craft",
+     "label": "提示詞工藝"
+    },
+    {
+     "name": "creative-coding-craft",
+     "label": "創意程式"
+    },
+    {
+     "name": "framework-craft",
+     "label": "框架與設計"
+    },
+    {
+     "name": "deep-domain-craft",
+     "label": "深度領域知識"
+    }
+   ]
+  },
+  {
+   "summary": "AI 圖像、影片、聲音與素材生成及後製",
+   "name": "生成式影像影音",
+   "id": "media",
+   "count": 7,
+   "skills": [
+    {
+     "name": "ai-media-craft",
+     "label": "AI 生成素材"
+    },
+    {
+     "name": "ai-video-workflow",
+     "label": "AI 影片工作流"
+    },
+    {
+     "name": "video-edit-craft",
+     "label": "影片編輯"
+    },
+    {
+     "name": "video-script-writer",
+     "label": "影片腳本"
+    },
+    {
+     "name": "music-production-craft",
+     "label": "音樂製作"
+    },
+    {
+     "name": "music-tech-producer",
+     "label": "音樂技術"
+    },
+    {
+     "name": "motion-craft",
+     "label": "動態設計"
+    }
+   ]
+  },
+  {
+   "summary": "3D 建模、渲染、動畫與空間設計",
+   "name": "3D 與 Blender",
+   "id": "3d",
+   "count": 5,
+   "skills": [
+    {
+     "name": "blender-detail-modeling",
+     "label": "Blender 細緻建模"
+    },
+    {
+     "name": "animation-craft",
+     "label": "動畫製作"
+    },
+    {
+     "name": "interior-design-craft",
+     "label": "室內設計"
+    },
+    {
+     "name": "directing-craft",
+     "label": "分鏡與導演"
+    },
+    {
+     "name": "visual-craft",
+     "label": "視覺設計基礎"
+    }
+   ]
+  },
+  {
+   "summary": "全端開發、移動應用、部署與資安",
+   "name": "前後端與 App",
+   "id": "dev",
+   "count": 5,
+   "skills": [
+    {
+     "name": "backend-craft",
+     "label": "後端與部署"
+    },
+    {
+     "name": "app-craft",
+     "label": "App 開發"
+    },
+    {
+     "name": "frontend-craft",
+     "label": "前端與互動"
+    },
+    {
+     "name": "toolchain-craft",
+     "label": "開發工具鏈"
+    },
+    {
+     "name": "web-project-brief",
+     "label": "網頁專案規劃"
+    }
+   ]
+  },
+  {
+   "summary": "台灣政府補助計畫與標案投標全流程",
+   "name": "補助與標案",
+   "id": "bid",
+   "count": 7,
+   "skills": [
+    {
+     "name": "allen-subsidy-master",
+     "label": "補助計畫撰寫"
+    },
+    {
+     "name": "allen-bid-master",
+     "label": "標案投標策略"
+    },
+    {
+     "name": "bid-package-builder",
+     "label": "投標文件產生"
+    },
+    {
+     "name": "bid-presentation-deck",
+     "label": "評選簡報製作"
+    },
+    {
+     "name": "budget-table-maker",
+     "label": "預算表編列"
+    },
+    {
+     "name": "subsidy-data-craft",
+     "label": "補助資料工藝"
+    },
+    {
+     "name": "biz-ops-craft",
+     "label": "商業營運工藝"
+    }
+   ]
+  },
+  {
+   "summary": "ESG 標準、永續報告與規範遵循",
+   "name": "ESG 與永續",
+   "id": "esg",
+   "count": 1,
+   "skills": [
+    {
+     "name": "esg-standards-expert",
+     "label": "ESG 標準專家"
+    }
+   ]
+  },
+  {
+   "summary": "品牌策略、內容製作、社群行銷與文案",
+   "name": "品牌、行銷與內容",
+   "id": "brand",
+   "count": 7,
+   "skills": [
+    {
+     "name": "brand-story-writer",
+     "label": "品牌故事撰寫"
+    },
+    {
+     "name": "brand-visual-craft",
+     "label": "品牌視覺製作"
+    },
+    {
+     "name": "marketing-craft",
+     "label": "行銷策略"
+    },
+    {
+     "name": "social-post-writer-tw",
+     "label": "社群文案"
+    },
+    {
+     "name": "community-craft",
+     "label": "社群建設"
+    },
+    {
+     "name": "newsletter-writer",
+     "label": "電子報寫作"
+    },
+    {
+     "name": "press-release-writer",
+     "label": "新聞稿撰寫"
+    }
+   ]
+  },
+  {
+   "summary": "電影製作、編劇、舞台製作與表演指導",
+   "name": "影視、音樂與舞台",
+   "id": "film",
+   "count": 4,
+   "skills": [
+    {
+     "name": "film-production-guide",
+     "label": "影片製作指南"
+    },
+    {
+     "name": "screenwriting-craft",
+     "label": "編劇工藝"
+    },
+    {
+     "name": "stage-show-craft",
+     "label": "舞台製作"
+    },
+    {
+     "name": "system-demo-video",
+     "label": "示範影片製作"
+    }
+   ]
+  },
+  {
+   "summary": "商業分析、產品策略、數據視覺化與研究方法",
+   "name": "研究、數據與策略",
+   "id": "research",
+   "count": 7,
+   "skills": [
+    {
+     "name": "research-craft",
+     "label": "研究方法論"
+    },
+    {
+     "name": "dataviz-craft",
+     "label": "數據視覺化"
+    },
+    {
+     "name": "biz-consultant",
+     "label": "商業顧問"
+    },
+    {
+     "name": "business-plan-writer",
+     "label": "商業計畫書"
+    },
+    {
+     "name": "product-dev-manager",
+     "label": "產品開發管理"
+    },
+    {
+     "name": "event-planning-doc",
+     "label": "活動企劃"
+    },
+    {
+     "name": "execution-timeline",
+     "label": "執行時程規劃"
+    }
+   ]
+  }
+ ]
+}
