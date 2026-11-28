@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { initHero } from './hero.js';
 import { initStarmap } from './starmap.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -142,22 +141,27 @@ async function boot() {
   }
 
   // Hero 粒子
-  const heroU = reduced ? null : await initHero($('.hero__gl'), { mobile }).catch(() => (html.classList.add('no-webgl'), null));
-  if (heroU) gsap.to(heroU.uScatter, { value: 1.6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  const heroP = reduced ? Promise.resolve(null) : import('./hero.js').then(m => m.initHero($('.hero__gl'), { mobile })).catch(() => (html.classList.add('no-webgl'), null));
+  let doneLoad; const loadP = new Promise(r => (doneLoad = r));
+  Promise.all([heroP, loadP]).then(([u]) => {
+    if (!u) return;
+    gsap.to(u.uScatter, { value: 1.6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(u.uProgress, { value: 1, duration: 3, ease: 'power2.inOut' });
+  });
 
   await document.fonts.ready;
   ScrollTrigger.refresh();
 
   // 開場：計數 → 幕升 → 粒子聚合 → 標題
   const loader = $('.loader');
-  if (reduced) { loader.remove(); if (heroU) heroU.uProgress.value = 1; return; }
+  if (reduced) { loader.remove(); return; }
   const n = { v: 0 }, num = $('[data-load]');
   gsap.timeline()
-    .to(n, { v: 100, duration: 1.3, ease: 'power2.inOut', onUpdate: () => (num.textContent = String(Math.round(n.v)).padStart(3, '0')) })
-    .to('.loader__bar i', { width: '100%', duration: 1.3, ease: 'power2.inOut' }, 0)
+    .to(n, { v: 100, duration: .8, ease: 'power2.inOut', onUpdate: () => (num.textContent = String(Math.round(n.v)).padStart(3, '0')) })
+    .to('.loader__bar i', { width: '100%', duration: .8, ease: 'power2.inOut' }, 0)
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '+=.1')
     .add(() => { loader.remove(); lenis && lenis.start(); }, '-=.2')
-    .add(() => heroU && gsap.to(heroU.uProgress, { value: 1, duration: 3, ease: 'power2.inOut' }), '-=.9')
+    .add(() => doneLoad(), '-=.9')
     .from(heroTitle, { yPercent: 115, opacity: 0, stagger: .035, duration: 1.2, ease: 'expo.out' }, '-=.6')
     .from('.hero .eyebrow, .hero__lead, .hero__cta, .hero__steps, .hero__status, .hero__scroll', { y: 24, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out' }, '-=.9');
 }

@@ -1,5 +1,5 @@
 // 00 Hero：從奇鋒 Logo PNG 的 alpha 取樣，生成會聚合、會閃避滑鼠、捲動時散開的粒子
-import * as THREE from 'three';
+import { BufferAttribute, BufferGeometry, Clock, Group, MathUtils, PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three';
 
 const vert = /* glsl */`
 uniform float uTime, uProgress, uScatter, uSize, uPR;
@@ -41,14 +41,14 @@ function loadImage(src) {
 
 export async function initHero(canvas, { mobile }) {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); }
+  try { renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' }); }
   catch { document.documentElement.classList.add('no-webgl'); return null; }
   const pr = Math.min(devicePixelRatio, 2);
   renderer.setPixelRatio(pr);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, .1, 100);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, .1, 100);
   camera.position.z = 10;
-  const group = new THREE.Group();
+  const group = new Group();
   scene.add(group);
 
   // 取樣 Logo
@@ -73,26 +73,26 @@ export async function initHero(canvas, { mobile }) {
     rand[i * 3 + 2] = r * Math.cos(ph) - 2;
     seed[i] = Math.random();
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(target, 3));
-  geo.setAttribute('aTarget', new THREE.BufferAttribute(target, 3));
-  geo.setAttribute('aRandom', new THREE.BufferAttribute(rand, 3));
-  geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new BufferAttribute(target, 3));
+  geo.setAttribute('aTarget', new BufferAttribute(target, 3));
+  geo.setAttribute('aRandom', new BufferAttribute(rand, 3));
+  geo.setAttribute('aSeed', new BufferAttribute(seed, 1));
   const uniforms = {
     uTime: { value: 0 }, uProgress: { value: 0 }, uScatter: { value: 0 },
-    uSize: { value: mobile ? 2.4 : 2.6 }, uPR: { value: pr }, uMouse: { value: new THREE.Vector2(99, 99) },
+    uSize: { value: mobile ? 2.4 : 2.6 }, uPR: { value: pr }, uMouse: { value: new Vector2(99, 99) },
   };
-  const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, depthWrite: false });
-  const logo = new THREE.Points(geo, mat);
+  const mat = new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, depthWrite: false });
+  const logo = new Points(geo, mat);
   logo.frustumCulled = false;
   group.add(logo);
 
   // 背景微塵
   const DN = mobile ? 400 : 900, dust = new Float32Array(DN * 3);
   for (let i = 0; i < DN; i++) { dust[i * 3] = (Math.random() - .5) * 24; dust[i * 3 + 1] = (Math.random() - .5) * 14; dust[i * 3 + 2] = (Math.random() - .5) * 10 - 3; }
-  const dg = new THREE.BufferGeometry();
-  dg.setAttribute('position', new THREE.BufferAttribute(dust, 3));
-  const dustPts = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xF2EFE8, size: .025, transparent: true, opacity: .35, depthWrite: false }));
+  const dg = new BufferGeometry();
+  dg.setAttribute('position', new BufferAttribute(dust, 3));
+  const dustPts = new Points(dg, new PointsMaterial({ color: 0xF2EFE8, size: .025, transparent: true, opacity: .35, depthWrite: false }));
   scene.add(dustPts);
 
   let visW = 1, visH = 1;
@@ -100,7 +100,7 @@ export async function initHero(canvas, { mobile }) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(17.5));
+    visH = 2 * camera.position.z * Math.tan(MathUtils.degToRad(17.5));
     visW = visH * camera.aspect;
     const narrow = w < 768;
     const size = Math.min(visH * (narrow ? .36 : .74), visW * (narrow ? .66 : .44));
@@ -121,7 +121,7 @@ export async function initHero(canvas, { mobile }) {
 
   let visible = true, raf = 0;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) loop(); }).observe(canvas);
-  const clock = new THREE.Clock();
+  const clock = new Clock();
   function loop() {
     if (!visible) { raf = 0; return; }
     raf = requestAnimationFrame(loop);
