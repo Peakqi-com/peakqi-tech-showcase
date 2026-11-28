@@ -141,7 +141,7 @@ async function boot() {
   }
 
   // Hero 粒子
-  const heroP = reduced ? Promise.resolve(null) : import('./hero.js').then(m => m.initHero($('.hero__gl'), { mobile })).catch(() => (html.classList.add('no-webgl'), null));
+  const heroP = reduced ? Promise.resolve(null) : new Promise(r => setTimeout(r, mobile ? 1800 : 0)).then(() => import('./hero.js')).then(m => m.initHero($('.hero__gl'), { mobile })).catch(() => (html.classList.add('no-webgl'), null));
   let doneLoad; const loadP = new Promise(r => (doneLoad = r));
   Promise.all([heroP, loadP]).then(([u]) => {
     if (!u) return;
@@ -157,8 +157,8 @@ async function boot() {
   if (reduced) { loader.remove(); return; }
   const n = { v: 0 }, num = $('[data-load]');
   gsap.timeline()
-    .to(n, { v: 100, duration: .8, ease: 'power2.inOut', onUpdate: () => (num.textContent = String(Math.round(n.v)).padStart(3, '0')) })
-    .to('.loader__bar i', { width: '100%', duration: .8, ease: 'power2.inOut' }, 0)
+    .to(n, { v: 100, duration: mobile ? .3 : .8, ease: 'power2.inOut', onUpdate: () => (num.textContent = String(Math.round(n.v)).padStart(3, '0')) })
+    .to('.loader__bar i', { width: '100%', duration: mobile ? .3 : .8, ease: 'power2.inOut' }, 0)
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '+=.1')
     .add(() => { loader.remove(); lenis && lenis.start(); }, '-=.2')
     .add(() => doneLoad(), '-=.9')
