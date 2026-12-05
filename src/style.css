@@ -108,7 +108,7 @@ body.on-light .index li.on{color:var(--orange-text)}
 .hero__gl{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--ink-h));pointer-events:none}
 .hero__fallback{display:none;position:absolute;right:8%;top:50%;width:min(40vw,520px);transform:translateY(-50%);opacity:.9}
 .no-webgl .hero__fallback,.reduced .hero__fallback{display:block}
-.hero__fallback{transition:opacity 1.4s var(--ease)}
+.hero__fallback{height:auto;transition:opacity 1.4s var(--ease)}
 .gl-on .hero__fallback{opacity:0}
 .hero__copy{position:relative;z-index:2;padding-inline:var(--pad);max-width:980px}
 .hero__lead{margin-top:32px;font-size:clamp(16px,1.3vw,19px);color:#c9c6bf;max-width:32em}

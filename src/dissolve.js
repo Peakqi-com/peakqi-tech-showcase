@@ -17,7 +17,7 @@ void main(){
 
 const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
-function glTile(media, img) {
+function glTile(media, img, ready) {
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: false });
   if (!gl) return null;
   img.after(cv);
@@ -42,7 +42,7 @@ function glTile(media, img) {
   const big = innerWidth > 900 ? '' : '-640';
   Promise.all([load(img.currentSrc || img.src), load(`/img/${img.dataset.alt}${big}.webp`)]).then(([a, b]) => {
     tex(0, a); tex(1, b); gl.uniform1i(U('A'), 0); gl.uniform1i(U('B'), 1); gl.uniform1f(U('ia'), a.width / a.height);
-    draw(); cv.classList.add('on');
+    draw(); cv.classList.add('on'); ready();
   }).catch(() => cv.remove());
   addEventListener('resize', draw);
   return to => gsap.to(st, { t: to, duration: 1.3, ease: 'power2.inOut', overwrite: true, onUpdate: draw });
@@ -52,12 +52,13 @@ export function initLab(tiles, { reduced, fine }) {
   if (reduced) return;
   tiles.forEach(tile => {
     const media = tile.querySelector('.tile__media'), img = media.querySelector('img');
+    let go = null; // 監聽先掛上；WebGL 還沒好時滑鼠已經在圖上，好了之後直接溶解
+    tile.addEventListener('pointerenter', () => go && go(1));
+    tile.addEventListener('pointerleave', () => go && go(0));
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
       if (fine) {
-        const go = glTile(media, img); if (!go) return;
-        tile.addEventListener('pointerenter', () => go(1));
-        tile.addEventListener('pointerleave', () => go(0));
+        go = glTile(media, img, () => tile.matches(':hover') && go(1));
       } else {
         // 手機簡化版：第二張圖疊上去，進畫面後每 4.5 秒交叉淡入
         const b = img.cloneNode(); b.removeAttribute('srcset'); b.src = `/img/${img.dataset.alt}-640.webp`; b.alt = ''; b.className = 'alt'; img.after(b);
