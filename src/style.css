@@ -8,7 +8,7 @@
   --serif:"PQ Serif","Noto Serif TC",serif;
   --sans:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",system-ui,sans-serif;
   --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  --pad:clamp(20px,5vw,80px);--ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,5vw,80px);--ink-h:56vh;--ease:cubic-bezier(.16,1,.3,1);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -69,6 +69,8 @@ body.on-light .index li.on{color:var(--orange-text)}
 .cursor{position:fixed;left:0;top:0;z-index:300;pointer-events:none;width:36px;height:36px;margin:-18px 0 0 -18px;border:1px solid var(--orange);border-radius:50%;opacity:0;transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background .3s}
 .cursor i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--orange)}
 .cursor.big{width:72px;height:72px;margin:-36px 0 0 -36px;background:#FF6B2C22}
+.cursor span{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.08em;color:var(--paper);background:var(--ink);padding:2px 8px;opacity:0;transition:opacity .3s}
+.cursor.label span{opacity:1}
 @media (hover:hover) and (pointer:fine){.cursor{opacity:1}}
 .grain{position:fixed;inset:-50%;z-index:120;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
 @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,3%)}}
@@ -97,14 +99,17 @@ body.on-light .index li.on{color:var(--orange-text)}
 .grid-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 60% 50%,#000 20%,transparent 75%)}
 
 /* ink transition */
-.ink{position:relative;height:56vh;overflow:hidden;margin-block:-1px}
+.ink{position:relative;height:var(--ink-h);overflow:hidden;margin-block:-1px}
 .ink svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* hero */
-.hero{min-height:100svh;display:flex;align-items:center;padding-block:120px 80px;overflow:hidden}
-.hero__gl{position:absolute;inset:0;width:100%;height:100%}
+/* canvas 往下延伸蓋住墨跡轉場區，粒子才滲得進下一章 */
+.hero{min-height:100svh;display:flex;align-items:center;padding-block:120px 80px;z-index:2;overflow-x:clip}
+.hero__gl{position:absolute;left:0;top:0;width:100%;height:calc(100% + var(--ink-h));pointer-events:none}
 .hero__fallback{display:none;position:absolute;right:8%;top:50%;width:min(40vw,520px);transform:translateY(-50%);opacity:.9}
 .no-webgl .hero__fallback,.reduced .hero__fallback{display:block}
+.hero__fallback{transition:opacity 1.4s var(--ease)}
+.gl-on .hero__fallback{opacity:0}
 .hero__copy{position:relative;z-index:2;padding-inline:var(--pad);max-width:980px}
 .hero__lead{margin-top:32px;font-size:clamp(16px,1.3vw,19px);color:#c9c6bf;max-width:32em}
 .hero__cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
@@ -135,6 +140,13 @@ body.on-light .index li.on{color:var(--orange-text)}
 .starmap__k{color:var(--orange)}
 .starmap__name{font-family:var(--serif);font-weight:700;font-size:30px;margin:8px 0 10px;line-height:1.25}
 .starmap__sum{color:#c9c6bf;font-size:15px;margin-bottom:18px}
+/* 聚焦：說明卡彈出 */
+.starmap__panel.pop{animation:pop .7s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}}
+.is-focus .starmap__panel{border-color:#FF6B2C80;box-shadow:0 0 0 1px #FF6B2C33,0 30px 80px -20px #FF6B2C40}
+.starmap__back{display:none;margin-top:20px;font:inherit;font-size:13px;color:var(--paper);background:none;border:1px solid #ffffff3a;padding:6px 14px;border-radius:99px;cursor:pointer}
+.starmap__back:hover{border-color:var(--orange);color:var(--orange)}
+.is-focus .starmap__back{display:inline-block}
 .starmap__list{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .starmap__list button{font:inherit;font-size:14px;color:var(--paper);background:transparent;border:1px solid #ffffff2a;padding:8px 16px;border-radius:99px;cursor:pointer;transition:all .3s}
 .starmap__list button b{color:var(--orange);font-family:var(--mono);font-size:12px;margin-left:6px}
@@ -148,6 +160,11 @@ body.on-light .index li.on{color:var(--orange-text)}
 .flow__intro .title{font-size:clamp(32px,3.6vw,58px)}
 .flow__intro .lead{font-size:16px}
 .flow__track{display:flex;gap:28px;padding-left:calc(var(--pad) + min(560px,40vw));padding-right:var(--pad);margin-top:12vh;width:max-content}
+/* 訊號光束：沿卡片上緣前進，依序點亮六個階段 */
+.flow__track{position:relative}
+.beam{position:absolute;top:-1px;height:2px;z-index:2;pointer-events:none}
+.beam i{position:absolute;inset:0;background:linear-gradient(90deg,#FF6B2C00,var(--orange) 12%);transform-origin:left;transform:scaleX(0);box-shadow:0 0 12px #FF6B2Caa}
+.beam b{opacity:0;position:absolute;left:0;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FFE3D5;box-shadow:0 0 0 4px #FF6B2C55,0 0 28px 8px var(--orange)}
 .step{width:min(400px,78vw);min-height:440px;padding:32px;border:1px solid #ffffff1c;background:linear-gradient(160deg,#1a2128,#11161B);display:flex;flex-direction:column;gap:12px;position:relative}
 .step::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
 .step.on::before{transform:scaleX(1)}
@@ -180,8 +197,13 @@ body.on-light .index li.on{color:var(--orange-text)}
 .tile--img{grid-column:span 7}.tile--video{grid-column:span 5;margin-top:120px}
 .tile--3d{grid-column:span 5}.tile--voice{grid-column:span 7;margin-top:-80px}
 .tile__media{position:relative;overflow:hidden;aspect-ratio:3/2;background:var(--ink);clip-path:inset(0 0 0 0)}
-.tile__media img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.2s var(--ease)}
-.tile:hover .tile__media img{transform:scale(1.04)}
+.tile__media img,.tile__media canvas{width:100%;height:100%;object-fit:cover;transform:scale(1.15);transition:transform 1.2s var(--ease),opacity .8s;translate:var(--px,0) var(--py,0)}
+.tile:hover .tile__media img,.tile:hover .tile__media canvas{transform:scale(1.04)}
+.tile__media canvas{position:absolute;inset:0;opacity:0}
+.tile__media canvas.on{opacity:1}
+.tile__media img.alt{position:absolute;inset:0;opacity:0}
+.tile__media img.alt.on{opacity:1}
+.gen,.rec,.cube,.wave,.timeline{translate:calc(var(--px,0) * -1.6) calc(var(--py,0) * -1.6)}
 .tile__media::after{content:"";position:absolute;left:0;right:0;height:2px;top:-4px;background:var(--orange);box-shadow:0 0 18px var(--orange);opacity:0}
 .tile:hover .tile__media::after{animation:scan 1.4s var(--ease) forwards}
 @keyframes scan{0%{top:-4px;opacity:1}100%{top:100%;opacity:.2}}
@@ -217,7 +239,13 @@ body.on-light .index li.on{color:var(--orange-text)}
 .num+.num{padding-left:28px}
 .num:nth-child(3n+1){padding-left:0}
 .num:not(:nth-child(3n)){border-right:1px solid #ffffff1c}
-.num b{display:block;font-weight:700;font-size:clamp(64px,8.4vw,136px);line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+/* 滾輪式計數器 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.odo{display:inline-flex}
+.odo__c{display:inline-block;height:1.08em;overflow:hidden}
+.odo__s{display:flex;flex-direction:column}
+.odo__s i,.odo__sep{font-style:normal;display:block;height:1.08em;line-height:1.08}
+.num b{white-space:nowrap;display:block;font-weight:700;font-size:clamp(64px,8.4vw,136px);line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
 .num sup{font-size:.4em;vertical-align:top;margin-left:4px;color:var(--paper)}
 .num p{margin-top:14px;font-size:17px}
 .num small{color:var(--ink-3);font-size:13px}
@@ -305,7 +333,9 @@ body.on-light .index li.on{color:var(--orange-text)}
   .num p{font-size:15px}
   .vl li{grid-template-columns:72px 1fr}.vl time{font-size:26px}
   .foot{flex-direction:column;align-items:flex-start}
-  .ink{height:36vh}
+  :root{--ink-h:36vh}
+  .beam{display:none}
+  .hero__fallback{display:block;right:auto;left:50%;top:calc(23% - 12px);width:min(36svh,66vw);transform:translate(-50%,-50%)}
 }
 .reduced .grain,.reduced .cursor{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}

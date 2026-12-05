@@ -2,12 +2,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initStarmap } from './starmap.js';
+import { initLab } from './dissolve.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = innerWidth < 768;
 const html = document.documentElement;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+// 全站標題逐字進場：同一組節奏
+const REVEAL = { yPercent: 115, opacity: 0, stagger: .03, duration: 1.15, ease: 'expo.out' };
 if (reduced) html.classList.add('reduced');
 
 // 逐字拆分（保留 <br> 與 <em>）
@@ -52,12 +56,15 @@ function buildInk(div) {
   blobs.forEach(b => tl.fromTo(b.c, { attr: { cy: 104 + b.off * .2 } }, { attr: { cy: -30 + b.off }, ease: 'none', duration: .9 + Math.random() * .1 }, 0));
 }
 
-// 計數器
-function count(el) {
-  const to = +el.dataset.count, sep = el.hasAttribute('data-sep'), o = { v: 0 };
-  const fmt = v => sep ? Math.round(v).toLocaleString('en-US') : Math.round(v);
-  if (reduced) return (el.textContent = fmt(to));
-  ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => gsap.to(o, { v: to, duration: 2.2, ease: 'power3.out', onUpdate: () => (el.textContent = fmt(o.v)) }) });
+// 滾輪式計數器：每一位數是一條 0–9 ×3 的滾輪，桌機轉兩圈、手機轉一圈後停在目標數字
+function odometer(el) {
+  const txt = el.hasAttribute('data-sep') ? (+el.dataset.count).toLocaleString('en-US') : el.dataset.count;
+  const reel = '0123456789'.repeat(3).split('').map(d => `<i>${d}</i>`).join('');
+  el.innerHTML = `<span class="sr">${txt}</span><span class="odo" aria-hidden="true">${[...txt].map(c => /\d/.test(c) ? `<span class="odo__c"><span class="odo__s" data-d="${c}">${reel}</span></span>` : `<span class="odo__sep">${c}</span>`).join('')}</span>`;
+  const strips = $$('.odo__s', el), at = (s, laps) => -(100 / 30) * (laps * 10 + +s.dataset.d);
+  if (reduced) return strips.forEach(s => gsap.set(s, { yPercent: at(s, 2) }));
+  ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => strips.forEach((s, i) =>
+    gsap.to(s, { yPercent: at(s, mobile ? 1 : 2), duration: (mobile ? 1.2 : 1.8) + (strips.length - i) * .22, ease: 'power4.out' })) });
 }
 
 async function boot() {
@@ -69,6 +76,7 @@ async function boot() {
   const titles = $$('.split').filter(e => !e.closest('.hero')).map(e => [e, split(e)]);
   const words = split($('.manifesto__text'), 'w');
   initStarmap($('.starmap'), { reduced });
+  initLab($$('.tile'), { reduced, fine });
 
   let lenis = null;
   if (!reduced) {
@@ -78,6 +86,11 @@ async function boot() {
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
   }
+  // 桌機從清單點領域時，把星圖捲回畫面中央，才看得到鏡頭拉近
+  $('.starmap').addEventListener('focusdomain', () => {
+    const st = $('.starmap__stage'), r = st.getBoundingClientRect();
+    if (innerWidth > 1024 && (r.top < -80 || r.bottom > innerHeight + 80)) lenis ? lenis.scrollTo(st, { offset: -40, duration: 1.2 }) : st.scrollIntoView();
+  });
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const t = $(a.getAttribute('href')); if (!t) return;
     e.preventDefault(); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView(); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
@@ -89,10 +102,20 @@ async function boot() {
     const dist = () => track.scrollWidth - innerWidth;
     const tl = gsap.timeline({ scrollTrigger: {
       trigger: '.flow', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true,
-      onUpdate: self => { gsap.set('.flow__bar i', { scaleX: self.progress }); steps.forEach((s, i) => s.classList.toggle('on', self.progress >= i / steps.length - .02)); },
+      onUpdate: self => gsap.set('.flow__bar i', { scaleX: self.progress }),
     } });
     tl.to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0).to('.flow__intro', { opacity: 0, x: -60, ease: 'none', duration: .22 }, .05);
-  } else steps.forEach(s => s.classList.add('on'));
+    // 訊號光束：從第一張卡左緣跑到最後一張卡右緣，光頭經過哪張卡就點亮哪張（用 scrub 後的平滑進度）
+    const beam = $('.beam'), fill = $('.beam i'), head = $('.beam b');
+    const lay = () => { const a = steps[0].offsetLeft, b = steps.at(-1).offsetLeft + steps.at(-1).offsetWidth; gsap.set(beam, { left: a, width: b - a }); return [a, b - a]; };
+    let [bx, bw] = lay(); ScrollTrigger.addEventListener('refreshInit', () => ([bx, bw] = lay()));
+    tl.eventCallback('onUpdate', () => {
+      const p = tl.progress(), hx = p * bw;
+      gsap.set(fill, { scaleX: p }); gsap.set(head, { x: hx, opacity: p > .002 && p < .998 ? 1 : 0 });
+      steps.forEach(s => s.classList.toggle('on', hx >= s.offsetLeft - bx + 24 || p > .995));
+    });
+  } else if (!reduced) steps.forEach(s => ScrollTrigger.create({ trigger: s, start: 'top 75%', once: true, onEnter: () => s.classList.add('on') }));
+  else { steps.forEach(s => s.classList.add('on')); gsap.set('.beam i', { scaleX: 1 }); }
 
   $$('.ink').forEach(d => reduced ? (d.style.background = d.dataset.to, d.style.height = '0') : buildInk(d));
 
@@ -107,13 +130,13 @@ async function boot() {
   let lastY = 0; const nav = $('.nav');
   addEventListener('scroll', () => { const y = scrollY; nav.classList.toggle('hide', y > lastY && y > 400); lastY = y; }, { passive: true });
 
-  $$('[data-count]').forEach(count);
+  $$('[data-count]').forEach(odometer);
 
   if (reduced) {
     words.forEach(w => (w.style.opacity = 1));
     $('.tl').style.setProperty('--p', 1); $$('.tl li').forEach(l => l.classList.add('on'));
   } else {
-    titles.forEach(([el, chars]) => gsap.from(chars, { yPercent: 115, opacity: 0, stagger: .025, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 82%' } }));
+    titles.forEach(([el, chars]) => gsap.from(chars, { ...REVEAL, scrollTrigger: { trigger: el, start: 'top 82%' } }));
     gsap.to(words, { opacity: 1, stagger: .05, ease: 'none', scrollTrigger: { trigger: '.manifesto__text', start: 'top 78%', end: 'bottom 50%', scrub: true } });
     gsap.from('.tenet', { y: 50, opacity: 0, stagger: .12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.tenets', start: 'top 85%' } });
     $$('.tile').forEach((t, i) => {
@@ -129,10 +152,16 @@ async function boot() {
     gsap.to('.marquee__row', { xPercent: -50, repeat: -1, duration: 36, ease: 'none' });
 
     // 游標與磁吸按鈕
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      const cur = $('.cursor'), qx = gsap.quickTo(cur, 'x', { duration: .35, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .35, ease: 'power3' });
+    if (fine) {
+      // 自訂游標：pointer-events:none，不擋任何操作；移到可互動區塊時放大並顯示提示字
+      const cur = $('.cursor'), tag = $('.cursor span'), qx = gsap.quickTo(cur, 'x', { duration: .35, ease: 'power3' }), qy = gsap.quickTo(cur, 'y', { duration: .35, ease: 'power3' });
       addEventListener('pointermove', e => { qx(e.clientX); qy(e.clientY); });
-      $$('a,button,.starmap__gl').forEach(el => { el.addEventListener('pointerenter', () => cur.classList.add('big')); el.addEventListener('pointerleave', () => cur.classList.remove('big')); });
+      document.addEventListener('pointerleave', () => gsap.to(cur, { opacity: 0, duration: .3 }));
+      document.addEventListener('pointerenter', () => gsap.to(cur, { opacity: 1, duration: .3 }));
+      $$('a,button,[data-cursor]').forEach(el => {
+        el.addEventListener('pointerenter', () => { cur.classList.add('big'); if (el.dataset.cursor) { tag.textContent = el.dataset.cursor; cur.classList.add('label'); } });
+        el.addEventListener('pointerleave', () => cur.classList.remove('big', 'label'));
+      });
       $$('.magnet').forEach(b => {
         b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .3, y: (e.clientY - r.top - r.height / 2) * .3, duration: .4 }); });
         b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1,.4)' }));
@@ -141,11 +170,21 @@ async function boot() {
   }
 
   // Hero 粒子
-  const heroP = reduced ? Promise.resolve(null) : new Promise(r => setTimeout(r, mobile ? 1800 : 0)).then(() => import('./hero.js')).then(m => m.initHero($('.hero__gl'), { mobile })).catch(() => (html.classList.add('no-webgl'), null));
+  // 手機：首屏先顯示靜態 Logo（LCP），等頁面載完、瀏覽器閒置、Hero 在畫面內，才載入 Three.js 粒子
+  const idle = () => new Promise(r => {
+    const go = () => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 1500));
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  });
+  const inView = el => new Promise(r => { const io = new IntersectionObserver(([e]) => e.isIntersecting && (io.disconnect(), r())); io.observe(el); });
+  const heroP = reduced ? Promise.resolve(null) : (mobile ? idle().then(() => inView($('.hero'))) : Promise.resolve())
+    .then(() => import('./hero.js')).then(m => m.initHero($('.hero__gl'), { mobile })).then(u => (u && html.classList.add('gl-on'), u)).catch(() => (html.classList.add('no-webgl'), null));
   let doneLoad; const loadP = new Promise(r => (doneLoad = r));
   Promise.all([heroP, loadP]).then(([u]) => {
     if (!u) return;
-    gsap.to(u.uScatter, { value: 1.6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // 00→01：粒子先微微炸開，再像墨點一樣往下滲進象牙白的墨跡轉場
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+      .to(u.uScatter, { value: .3, ease: 'power1.out', duration: .35 }, 0)
+      .to(u.uDrip, { value: 1.6, ease: 'power1.in', duration: 1 }, 0);
     gsap.to(u.uProgress, { value: 1, duration: 3, ease: 'power2.inOut' });
   });
 
@@ -162,7 +201,7 @@ async function boot() {
     .to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '+=.1')
     .add(() => { loader.remove(); lenis && lenis.start(); }, '-=.2')
     .add(() => doneLoad(), '-=.9')
-    .from(heroTitle, { yPercent: 115, opacity: 0, stagger: .035, duration: 1.2, ease: 'expo.out' }, '-=.6')
+    .from(heroTitle, REVEAL, '-=.6')
     .from('.hero .eyebrow, .hero__lead, .hero__cta, .hero__steps, .hero__status, .hero__scroll', { y: 24, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out' }, '-=.9');
 }
 boot();

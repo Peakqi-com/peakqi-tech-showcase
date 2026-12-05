@@ -1,12 +1,12 @@
-// 00 Hero：從奇鋒 Logo PNG 的 alpha 取樣，生成會聚合、會閃避滑鼠、捲動時散開的粒子
+// 00 Hero：從奇鋒 Logo PNG 的 alpha 取樣，生成會聚合、會閃避滑鼠的粒子；捲動時粒子化成墨點往下滲，接上 00→01 的墨跡轉場
 import { BufferAttribute, BufferGeometry, Clock, Group, MathUtils, PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial, Vector2, WebGLRenderer } from 'three';
 
 const vert = /* glsl */`
-uniform float uTime, uProgress, uScatter, uSize, uPR;
+uniform float uTime, uProgress, uScatter, uDrip, uFall, uSize, uPR;
 uniform vec2 uMouse;
 attribute vec3 aTarget, aRandom;
 attribute float aSeed;
-varying float vSeed, vAlpha;
+varying float vSeed, vAlpha, vDrip;
 void main(){
   float p = clamp((uProgress - aSeed * .45) / .55, 0., 1.);
   p = 1. - pow(1. - p, 3.);
@@ -19,19 +19,25 @@ void main(){
   pos.xy += normalize(dir + 1e-4) * f * .55;
   pos.z += f * .9;
   pos += aRandom * uScatter * (.25 + aSeed);
+  // 墨點下滲：每顆粒子依 seed 錯開起跑，越晚越快（重力感），微微左右擺
+  float d = clamp(uDrip * (.7 + aSeed * .9) - aSeed * .3, 0., 1.6);
+  pos.y -= uFall * d * d;
+  pos.x += sin(aSeed * 91.) * d * .05;
+  vDrip = d;
   vec4 mv = modelViewMatrix * vec4(pos, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * uPR * (.55 + aSeed) * (10. / -mv.z);
+  gl_PointSize = uSize * uPR * (.55 + aSeed) * (10. / -mv.z) * (1. + d * 1.3);
   vSeed = aSeed;
-  vAlpha = clamp(1. - uScatter * .7, 0., 1.);
+  vAlpha = clamp(1. - uScatter * .7, 0., 1.) * (1. - smoothstep(1.15, 1.6, d));
 }`;
 const frag = /* glsl */`
-varying float vSeed, vAlpha;
+varying float vSeed, vAlpha, vDrip;
 void main(){
   float r = length(gl_PointCoord - .5);
   if (r > .5) discard;
   float a = smoothstep(.5, .05, r);
   vec3 col = vSeed > .94 ? vec3(.949, .937, .91) : vec3(1., .42, .172);
+  col = mix(col, vec3(.949, .937, .91), smoothstep(.2, .8, vDrip)); // 滲到下一章的象牙白
   gl_FragColor = vec4(col, a * vAlpha);
 }`;
 
@@ -79,7 +85,7 @@ export async function initHero(canvas, { mobile }) {
   geo.setAttribute('aRandom', new BufferAttribute(rand, 3));
   geo.setAttribute('aSeed', new BufferAttribute(seed, 1));
   const uniforms = {
-    uTime: { value: 0 }, uProgress: { value: 0 }, uScatter: { value: 0 },
+    uTime: { value: 0 }, uProgress: { value: 0 }, uScatter: { value: 0 }, uDrip: { value: 0 }, uFall: { value: 4 },
     uSize: { value: mobile ? 2.4 : 2.6 }, uPR: { value: pr }, uMouse: { value: new Vector2(99, 99) },
   };
   const mat = new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, depthWrite: false });
@@ -102,10 +108,12 @@ export async function initHero(canvas, { mobile }) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     visH = 2 * camera.position.z * Math.tan(MathUtils.degToRad(17.5));
     visW = visH * camera.aspect;
-    const narrow = w < 768;
-    const size = Math.min(visH * (narrow ? .36 : .74), visW * (narrow ? .66 : .44));
+    // canvas 往下延伸到墨跡轉場區，Logo 仍以 Hero 本身的高度置中
+    const narrow = w < 768, hh = visH * Math.min(1, canvas.parentElement.clientHeight / h);
+    const size = Math.min(hh * (narrow ? .36 : .74), visW * (narrow ? .66 : .44));
     logo.scale.setScalar(size);
-    group.position.set(narrow ? 0 : visW * .2, narrow ? visH * .27 : 0, 0);
+    group.position.set(narrow ? 0 : visW * .2, visH / 2 - hh / 2 + (narrow ? hh * .27 : 0), 0);
+    uniforms.uFall.value = visH * .9 / size;
   }
   resize();
   addEventListener('resize', resize);

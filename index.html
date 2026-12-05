@@ -39,7 +39,7 @@
 <ol class="index mono" aria-hidden="true">
   <li data-i="0">00</li><li data-i="1">01</li><li data-i="2">02</li><li data-i="3">03</li><li data-i="4">04</li><li data-i="5">05</li><li data-i="6">06</li><li data-i="7">07</li><li data-i="8">08</li>
 </ol>
-<div class="cursor" aria-hidden="true"><i></i></div>
+<div class="cursor" aria-hidden="true"><i></i><span></span></div>
 <div class="grain" aria-hidden="true"></div>
 
 <main id="main">
@@ -47,7 +47,7 @@
 <!-- 00 HERO -->
 <section class="sec hero dark" id="s00" data-i="0">
   <canvas class="hero__gl" aria-hidden="true"></canvas>
-  <img class="hero__fallback" src="/img/logo.png" alt="" aria-hidden="true">
+  <img class="hero__fallback" src="/img/logo.png" alt="" aria-hidden="true" width="810" height="810" fetchpriority="high">
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="hero__steps mono" aria-hidden="true">
     <span class="on">00 / 起點</span><span>01 / 宣言</span><span>02 / 星圖</span><span>03 / 工作流</span><span>04 / 實驗室</span><span>05 / 實績</span>
@@ -87,16 +87,17 @@
   <div class="wrap starmap__head">
     <p class="label"><b>02</b> / 能力星圖 CAPABILITY MAP</p>
     <h2 class="title split">9 個能力領域<br><em>50 項 Agent 技能</em></h2>
-    <p class="lead">每一顆星都是一項寫成文件、可被 Agent 調用的專業技能。移上去看它會什麼，點一下鎖定領域。</p>
+    <p class="lead">每一顆星都是一項寫成文件、可被 Agent 調用的專業技能。移上去看它會什麼，點一下拉近那個領域。</p>
   </div>
   <div class="starmap__stage">
-    <canvas class="starmap__gl" aria-hidden="true"></canvas>
+    <canvas class="starmap__gl" aria-hidden="true" data-cursor="拖曳・點選"></canvas>
     <div class="starmap__tip mono" aria-hidden="true"></div>
     <aside class="starmap__panel" aria-live="polite">
       <p class="mono starmap__k">DOMAIN —</p>
       <h3 class="starmap__name">選一個領域</h3>
       <p class="starmap__sum">把滑鼠移到星點上，或從下方清單選擇。</p>
       <ul class="chips starmap__skills"></ul>
+      <button class="starmap__back" type="button">回到全景（Esc）</button>
     </aside>
   </div>
   <div class="wrap"><ul class="starmap__list" aria-label="能力領域清單"></ul></div>
@@ -111,6 +112,7 @@
       <p class="lead">這不是概念圖。你正在看的這個網站，就是這樣從一則 Telegram 訊息長出來的。</p>
     </div>
     <div class="flow__track">
+      <div class="beam" aria-hidden="true"><i></i><b></b></div>
       <article class="step">
         <p class="step__n mono">01 · INTAKE</p><h3>需求進來</h3>
         <p>一句話、一份附件，就是一張工單。系統自動建好任務資料夾。</p>
@@ -153,20 +155,20 @@
     <p class="label"><b>04</b> / 生成式媒體實驗室 GENERATIVE MEDIA LAB</p>
     <h2 class="title split">影像、影片、3D、語音<br><em>同一間實驗室</em></h2>
     <div class="lab__grid">
-      <figure class="tile tile--img">
-        <div class="tile__media"><img src="/img/sec_web.webp" alt="AI 生成的海報牆意象" loading="lazy"><div class="gen mono"><span>SEED 2048</span><span>4 VARIATIONS</span></div></div>
+      <figure data-cursor="換一張" class="tile tile--img">
+        <div class="tile__media"><img src="/img/sec_web.webp" srcset="/img/sec_web-640.webp 640w, /img/sec_web.webp 1400w" sizes="(max-width:767px) 92vw, 50vw" width="1400" height="933" alt="AI 生成的海報牆意象" loading="lazy" data-alt="ap_web_2"><div class="gen mono"><span>SEED 2048</span><span>4 VARIATIONS</span></div></div>
         <figcaption><span class="mono">A · IMAGE</span><h3>生成式影像</h3><p>品牌主視覺、海報、商品圖，從提示詞到成品的一致風格產線。</p></figcaption>
       </figure>
-      <figure class="tile tile--video">
-        <div class="tile__media"><img src="/img/cp_demand.webp" alt="AI 生成的能量光束意象" loading="lazy"><div class="rec mono"><i></i>REC 00:00:<b data-tc>00</b></div><div class="timeline"><i></i></div></div>
+      <figure data-cursor="換一張" class="tile tile--video">
+        <div class="tile__media"><img src="/img/cp_demand.webp" srcset="/img/cp_demand-640.webp 640w, /img/cp_demand.webp 1400w" sizes="(max-width:767px) 92vw, 50vw" width="1400" height="933" alt="AI 生成的能量光束意象" loading="lazy" data-alt="ap_dark_ribbons"><div class="rec mono"><i></i>REC 00:00:<b data-tc>00</b></div><div class="timeline"><i></i></div></div>
         <figcaption><span class="mono">B · VIDEO</span><h3>AI 影片</h3><p>腳本、分鏡、生成、剪輯、配音——一支影片的完整工作流。</p></figcaption>
       </figure>
-      <figure class="tile tile--3d">
-        <div class="tile__media"><img src="/img/sec_proto.webp" alt="AI 生成的 3D 幾何量體意象" loading="lazy"><div class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <figure data-cursor="換一張" class="tile tile--3d">
+        <div class="tile__media"><img src="/img/sec_proto.webp" srcset="/img/sec_proto-640.webp 640w, /img/sec_proto.webp 1400w" sizes="(max-width:767px) 92vw, 50vw" width="1400" height="933" alt="AI 生成的 3D 幾何量體意象" loading="lazy" data-alt="ap_prototype_2"><div class="cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
         <figcaption><span class="mono">C · 3D</span><h3>3D 與空間</h3><p>Blender 參數化建模、室內空間、產品算繪。</p></figcaption>
       </figure>
-      <figure class="tile tile--voice">
-        <div class="tile__media"><img src="/img/sec_ai.webp" alt="AI 生成的光球意象" loading="lazy"><div class="wave" aria-hidden="true"></div></div>
+      <figure data-cursor="換一張" class="tile tile--voice">
+        <div class="tile__media"><img src="/img/sec_ai.webp" srcset="/img/sec_ai-640.webp 640w, /img/sec_ai.webp 1400w" sizes="(max-width:767px) 92vw, 50vw" width="1400" height="933" alt="AI 生成的光球意象" loading="lazy" data-alt="ap_ai_2"><div class="wave" aria-hidden="true"></div></div>
         <figcaption><span class="mono">D · VOICE</span><h3>語音與聲音</h3><p>語音合成、配音、配樂與音效，讓畫面開口說話。</p></figcaption>
       </figure>
     </div>
@@ -250,7 +252,7 @@
 <!-- 08 CTA -->
 <div class="ink" data-from="#F2EFE8" data-to="#11161B" aria-hidden="true"></div>
 <section class="sec dark cta" id="s08" data-i="8">
-  <img class="cta__bg" src="/img/kv_cta.webp" alt="" loading="lazy">
+  <img class="cta__bg" src="/img/kv_cta.webp" srcset="/img/kv_cta-640.webp 640w, /img/kv_cta.webp 1400w" sizes="100vw" width="1400" height="933" alt="" loading="lazy">
   <div class="wrap">
     <p class="label"><b>08</b> / 聯絡 CONTACT</p>
     <h2 class="display split">下一個上線的<br><em>是你的流程</em></h2>
